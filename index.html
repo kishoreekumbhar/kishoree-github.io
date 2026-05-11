@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portfolio — Your Name</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#04040a;
+--surface:rgba(255,255,255,0.03);
+--border:rgba(255,255,255,0.07);
+--accent:#7c6dfa;
+--accent2:#fa6d8c;
+--accent3:#6dfabc;
+--text:#f0eff8;
+--muted:rgba(240,239,248,0.45);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* CURSOR */
+.cur{position:fixed;z-index:9999;pointer-events:none;mix-blend-mode:difference}
+.cur-dot{width:8px;height:8px;background:#fff;border-radius:50%;position:absolute;transform:translate(-50%,-50%)}
+.cur-ring{width:44px;height:44px;border:1.5px solid rgba(255,255,255,0.5);border-radius:50%;position:absolute;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .3s}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:1.4rem 4rem;display:flex;justify-content:space-between;align-items:center;transition:all .4s}
+nav.solid{background:rgba(4,4,10,0.75);backdrop-filter:blur(20px);border-bottom:1px solid var(–border)}
+.logo{font-family:‘Bebas Neue’,sans-serif;font-size:1.7rem;letter-spacing:.1em;color:var(–text);text-decoration:none;position:relative}
+.logo::after{content:’’;position:absolute;bottom:-2px;left:0;width:0;height:2px;background:linear-gradient(90deg,var(–accent),var(–accent2));transition:width .4s}
+.logo:hover::after{width:100%}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{color:var(–muted);font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;position:relative;transition:color .2s}
+.nav-links a::after{content:’’;position:absolute;left:0;bottom:-4px;width:0;height:1px;background:var(–accent);transition:width .3s}
+.nav-links a:hover{color:var(–text)}
+.nav-links a:hover::after{width:100%}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:0 4rem;position:relative;z-index:1}
+.hero-tag{display:inline-flex;align-items:center;gap:.6rem;padding:.35rem 1.1rem;border:1px solid var(–border);border-radius:100px;background:var(–surface);backdrop-filter:blur(8px);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(–accent3);margin-bottom:2.5rem;opacity:0;animation:slideIn .8s .2s cubic-bezier(.16,1,.3,1) forwards}
+.tag-dot{width:6px;height:6px;border-radius:50%;background:var(–accent3);animation:blink 2s ease infinite}
+.hero-title{font-family:‘Bebas Neue’,sans-serif;font-size:clamp(5rem,13vw,12rem);line-height:.92;letter-spacing:-.01em;margin-bottom:2rem}
+.hero-title .line{display:block;overflow:hidden}
+.hero-title .line span{display:block;transform:translateY(110%);animation:lineUp .9s cubic-bezier(.16,1,.3,1) forwards}
+.hero-title .line:nth-child(1) span{animation-delay:.3s}
+.hero-title .line:nth-child(2) span{animation-delay:.45s;color:transparent;-webkit-text-stroke:1px rgba(240,239,248,.28)}
+.hero-title .line:nth-child(3) span{animation-delay:.6s;background:linear-gradient(135deg,var(–accent),var(–accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{max-width:440px;color:var(–muted);font-size:1rem;line-height:1.78;opacity:0;animation:slideIn .8s .85s cubic-bezier(.16,1,.3,1) forwards;margin-bottom:3rem}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;animation:slideIn .8s 1s cubic-bezier(.16,1,.3,1) forwards}
+.btn{display:inline-flex;align-items:center;gap:.6rem;padding:.9rem 2.2rem;font-family:‘Outfit’,sans-serif;font-size:.82rem;font-weight:500;letter-spacing:.06em;text-decoration:none;border-radius:100px;transition:all .3s;cursor:none;position:relative;overflow:hidden}
+.btn span{position:relative;z-index:1}
+.btn-primary{background:linear-gradient(135deg,var(–accent),var(–accent2));color:#fff}
+.btn-primary::before{content:’’;position:absolute;inset:0;background:linear-gradient(135deg,var(–accent2),var(–accent));opacity:0;transition:opacity .4s}
+.btn-primary:hover::before{opacity:1}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(124,109,250,.4)}
+.btn-outline{border:1px solid var(–border);background:var(–surface);backdrop-filter:blur(8px);color:var(–text)}
+.btn-outline:hover{border-color:var(–accent);color:var(–accent);transform:translateY(-3px);box-shadow:0 0 30px rgba(124,109,250,.15)}
+.hero-scroll{position:absolute;bottom:3rem;left:4rem;display:flex;align-items:center;gap:1rem;opacity:0;animation:slideIn .8s 1.3s cubic-bezier(.16,1,.3,1) forwards}
+.scroll-line{width:60px;height:1px;background:linear-gradient(90deg,var(–accent),transparent);position:relative;overflow:hidden}
+.scroll-line::after{content:’’;position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.8),transparent);animation:shimmer 2s ease infinite}
+.hero-scroll span{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(–muted)}
+.hero-stats{position:absolute;right:4rem;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2.5rem;opacity:0;animation:slideIn .8s 1.1s cubic-bezier(.16,1,.3,1) forwards}
+.stat-num{font-family:‘Bebas Neue’,sans-serif;font-size:3rem;letter-spacing:.02em;background:linear-gradient(135deg,var(–text),var(–muted));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;text-align:right}
+.stat-label{font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(–muted);text-align:right}
+
+/* SECTION */
+.section{position:relative;z-index:1;padding:8rem 4rem;max-width:1300px;margin:0 auto}
+.section-tag{display:flex;align-items:center;gap:.8rem;margin-bottom:1.5rem}
+.section-tag::before{content:’’;width:24px;height:1px;background:linear-gradient(90deg,var(–accent),transparent)}
+.section-tag span{font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;color:var(–accent)}
+.section-title{font-family:‘Bebas Neue’,sans-serif;font-size:clamp(2.5rem,5vw,5rem);letter-spacing:.02em;line-height:1;margin-bottom:4rem}
+
+/* ABOUT */
+.about-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:5rem;align-items:center}
+.about-body p{color:var(–muted);line-height:1.85;font-size:.95rem;margin-bottom:1.2rem}
+.about-body p strong{color:var(–text);font-weight:500}
+.skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(–border);border:1px solid var(–border);border-radius:16px;overflow:hidden}
+.skill-item{background:rgba(4,4,10,.9);padding:1.2rem 1.5rem;display:flex;align-items:center;gap:.8rem;transition:background .3s}
+.skill-item:hover{background:rgba(124,109,250,.08)}
+.skill-icon{width:28px;height:28px;background:linear-gradient(135deg,var(–accent),var(–accent2));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0}
+.skill-name{font-size:.82rem;font-weight:500;color:var(–text)}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.project-card{border:1px solid var(–border);border-radius:20px;overflow:hidden;background:var(–surface);backdrop-filter:blur(12px);transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .4s;position:relative;cursor:none}
+.project-card::before{content:’’;position:absolute;inset:0;background:radial-gradient(600px circle at var(–mx,50%) var(–my,50%),rgba(124,109,250,.08),transparent 40%);opacity:0;transition:opacity .4s;pointer-events:none;z-index:0}
+.project-card:hover::before{opacity:1}
+.project-card:hover{border-color:rgba(124,109,250,.4);box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 1px rgba(124,109,250,.1)}
+.card-thumb{height:180px;background:linear-gradient(135deg,rgba(124,109,250,.15),rgba(250,109,140,.08));position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.card-thumb-pattern{position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
+.card-thumb-icon{font-size:2.5rem;position:relative;z-index:1;filter:drop-shadow(0 0 20px rgba(124,109,250,.5));transition:transform .4s}
+.project-card:hover .card-thumb-icon{transform:scale(1.12) rotate(-5deg)}
+.card-body{padding:1.5rem;position:relative;z-index:1}
+.card-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-chips{display:flex;gap:.4rem;flex-wrap:wrap}
+.chip{padding:.2rem .6rem;border-radius:100px;font-size:.62rem;letter-spacing:.08em;font-weight:500;background:rgba(124,109,250,.12);border:1px solid rgba(124,109,250,.2);color:var(–accent)}
+.chip.g{background:rgba(109,250,188,.1);border-color:rgba(109,250,188,.2);color:var(–accent3)}
+.chip.p{background:rgba(250,109,140,.1);border-color:rgba(250,109,140,.2);color:var(–accent2)}
+.card-badge{display:flex;align-items:center;gap:.35rem;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(–muted)}
+.badge-dot{width:5px;height:5px;border-radius:50%;background:var(–muted)}
+.badge-dot.live{background:#4ade80;animation:blink 2s infinite}
+.badge-dot.wip{background:var(–accent2)}
+.card-title{font-family:‘Bebas Neue’,sans-serif;font-size:1.5rem;letter-spacing:.04em;margin-bottom:.6rem;line-height:1}
+.card-desc{font-size:.8rem;color:var(–muted);line-height:1.7;margin-bottom:1.5rem}
+.card-link{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:500;letter-spacing:.06em;color:var(–accent);text-decoration:none;position:relative}
+.card-link::after{content:’’;position:absolute;left:0;bottom:-2px;width:0;height:1px;background:var(–accent);transition:width .3s}
+.card-link:hover::after{width:100%}
+.card-link .arr{transition:transform .3s;display:inline-block}
+.card-link:hover .arr{transform:translate(3px,-2px)}
+
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:340px;border:1px dashed rgba(255,255,255,.08);background:transparent;border-radius:20px}
+.ph:hover{border-color:rgba(124,109,250,.2);background:rgba(124,109,250,.02);transform:none !important;box-shadow:none !important}
+.ph::before{display:none}
+.ph-icon{font-size:1.8rem;opacity:.2;margin-bottom:.8rem}
+.ph-text{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(–muted);opacity:.5}
+
+/* CONTACT */
+.contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.contact-title{font-family:‘Bebas Neue’,sans-serif;font-size:clamp(3rem,6vw,6rem);line-height:.92;letter-spacing:.01em;margin-bottom:1.5rem}
+.contact-title .grd{background:linear-gradient(135deg,var(–accent),var(–accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.contact-body{color:var(–muted);font-size:.92rem;line-height:1.8}
+.contact-cards{display:flex;flex-direction:column;gap:.9rem}
+.contact-card{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 1.4rem;border:1px solid var(–border);border-radius:14px;background:var(–surface);backdrop-filter:blur(8px);text-decoration:none;color:var(–text);transition:all .3s;position:relative;overflow:hidden}
+.contact-card::before{content:’’;position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,109,250,.06),rgba(250,109,140,.04));opacity:0;transition:opacity .3s}
+.contact-card:hover::before{opacity:1}
+.contact-card:hover{border-color:rgba(124,109,250,.3);transform:translateX(6px)}
+.cc-label{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(–muted);margin-bottom:.15rem}
+.cc-val{font-size:.88rem;font-weight:500}
+.cc-arr{color:var(–accent);font-size:1.1rem;transition:transform .3s}
+.contact-card:hover .cc-arr{transform:translate(3px,-3px)}
+
+footer{position:relative;z-index:1;padding:2rem 4rem;border-top:1px solid var(–border);display:flex;justify-content:space-between;align-items:center;font-size:.72rem;letter-spacing:.05em;color:var(–muted)}
+
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal.in{opacity:1;transform:translateY(0)}
+.d1{transition-delay:.12s}.d2{transition-delay:.22s}.d3{transition-delay:.32s}
+
+/* MARQUEE */
+.marquee-wrap{border-top:1px solid var(–border);border-bottom:1px solid var(–border);overflow:hidden;padding:.9rem 0;position:relative;z-index:1}
+.marquee-track{display:flex;width:max-content;animation:marqueeDrift 28s linear infinite}
+.marquee-item{display:flex;align-items:center;gap:2rem;padding:0 2rem;font-family:‘Bebas Neue’,sans-serif;font-size:1.1rem;letter-spacing:.12em;color:var(–muted)}
+.marquee-sep{width:4px;height:4px;border-radius:50%;background:var(–accent);flex-shrink:0}
+
+/* FLOAT BADGE */
+.float-badge{position:absolute;top:14%;right:7%;background:rgba(255,255,255,.04);border:1px solid var(–border);backdrop-filter:blur(16px);border-radius:16px;padding:1.2rem 1.6rem;animation:float 6s ease-in-out infinite;z-index:2}
+.fb-top{font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;color:var(–muted);margin-bottom:.5rem}
+.fb-row{display:flex;align-items:center;gap:.6rem}
+.fb-dot{width:8px;height:8px;border-radius:50%;background:var(–accent3);animation:blink 2s infinite;flex-shrink:0}
+.fb-text{font-size:.88rem;font-weight:500}
+
+.grad-line{height:1px;background:linear-gradient(90deg,transparent,var(–accent),var(–accent2),transparent);opacity:.25;margin:0 4rem}
+
+/* KEYFRAMES */
+@keyframes lineUp{to{transform:translateY(0)}}
+@keyframes slideIn{to{opacity:1;transform:none}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes shimmer{to{left:200%}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-14px) rotate(2deg)}}
+@keyframes marqueeDrift{to{transform:translateX(-50%)}}
+
+@media(max-width:900px){
+nav{padding:1.2rem 2rem}
+.hero,.section{padding-left:1.8rem;padding-right:1.8rem}
+.hero-stats,.float-badge{display:none}
+.about-layout,.contact-inner{grid-template-columns:1fr;gap:3rem}
+.projects-grid{grid-template-columns:1fr}
+footer{padding:1.5rem 2rem;flex-direction:column;gap:.5rem;text-align:center}
+.grad-line{margin:0 2rem}
+}
+</style>
+
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<div class="cur">
+<div class="cur-dot" id="curDot"></div>
+<div class="cur-ring" id="curRing"></div>
+</div>
+
+<nav id="nav">
+<a href="#" class="logo">YN<span style="color:var(--accent)">.</span></a>
+<ul class="nav-links">
+<li><a href="#about">About</a></li>
+<li><a href="#work">Work</a></li>
+<li><a href="#contact">Contact</a></li>
+</ul>
+</nav>
+
+<!-- HERO -->
+
+<section class="hero">
+<div class="hero-tag"><span class="tag-dot"></span>Available for work</div>
+<h1 class="hero-title">
+<span class="line"><span>YOUR</span></span>
+<span class="line"><span>CREATIVE</span></span>
+<span class="line"><span>NAME.</span></span>
+</h1>
+<p class="hero-sub">Designer &amp; developer crafting digital experiences that balance beauty with function — from concept to deployment.</p>
+<div class="hero-actions">
+<a href="#work" class="btn btn-primary"><span>View my work</span><span>↓</span></a>
+<a href="#contact" class="btn btn-outline"><span>Say hello</span></a>
+</div>
+<div class="hero-scroll">
+<div class="scroll-line"></div>
+<span>Scroll to explore</span>
+</div>
+<div class="hero-stats">
+<div><div class="stat-num" data-count="12">0+</div><div class="stat-label">Projects built</div></div>
+<div><div class="stat-num" data-count="3">0+</div><div class="stat-label">Years exp.</div></div>
+<div><div class="stat-num" data-count="8">0+</div><div class="stat-label">Happy clients</div></div>
+</div>
+<div class="float-badge">
+<div class="fb-top">Current status</div>
+<div class="fb-row"><span class="fb-dot"></span><span class="fb-text">Open to opportunities</span></div>
+</div>
+</section>
+
+<!-- MARQUEE -->
+
+<div class="marquee-wrap">
+<div class="marquee-track">
+<div class="marquee-item">React<span class="marquee-sep"></span>Node.js<span class="marquee-sep"></span>TypeScript<span class="marquee-sep"></span>Figma<span class="marquee-sep"></span>Python<span class="marquee-sep"></span>UI Design<span class="marquee-sep"></span>UX Research<span class="marquee-sep"></span>Product Strategy<span class="marquee-sep"></span>Web Development<span class="marquee-sep"></span>Motion Design</div>
+<div class="marquee-item">React<span class="marquee-sep"></span>Node.js<span class="marquee-sep"></span>TypeScript<span class="marquee-sep"></span>Figma<span class="marquee-sep"></span>Python<span class="marquee-sep"></span>UI Design<span class="marquee-sep"></span>UX Research<span class="marquee-sep"></span>Product Strategy<span class="marquee-sep"></span>Web Development<span class="marquee-sep"></span>Motion Design</div>
+</div>
+</div>
+
+<!-- ABOUT -->
+
+<section id="about">
+<div class="section">
+<div class="about-layout">
+<div class="about-body reveal">
+<div class="section-tag"><span>About me</span></div>
+<h2 class="section-title">Making ideas<br/><span style="color:transparent;-webkit-text-stroke:1px rgba(240,239,248,.22)">come alive.</span></h2>
+<p>I'm a <strong>[Your Role]</strong> based in <strong>[Your City]</strong>. I specialise in building clean, performant, and accessible digital products that users love.</p>
+<p>With a background in <strong>[Your Field]</strong>, I bring both technical depth and design sensibility to every project. I care deeply about the details.</p>
+<br/>
+<a href="#contact" class="btn btn-outline" style="margin-top:.5rem"><span>Let's collaborate</span><span>→</span></a>
+</div>
+<div class="skills-grid reveal d1">
+<div class="skill-item"><div class="skill-icon">⚛</div><span class="skill-name">React</span></div>
+<div class="skill-item"><div class="skill-icon">🟨</div><span class="skill-name">JavaScript</span></div>
+<div class="skill-item"><div class="skill-icon">🔷</div><span class="skill-name">TypeScript</span></div>
+<div class="skill-item"><div class="skill-icon">🎨</div><span class="skill-name">Figma</span></div>
+<div class="skill-item"><div class="skill-icon">🟢</div><span class="skill-name">Node.js</span></div>
+<div class="skill-item"><div class="skill-icon">🐍</div><span class="skill-name">Python</span></div>
+<div class="skill-item"><div class="skill-icon">🗄</div><span class="skill-name">SQL / DBs</span></div>
+<div class="skill-item"><div class="skill-icon">☁</div><span class="skill-name">Cloud / AWS</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<div class="grad-line"></div>
+
+<!-- PROJECTS -->
+
+<section id="work">
+<div class="section">
+<div class="section-tag reveal"><span>Selected work</span></div>
+<h2 class="section-title reveal">Recent projects.</h2>
+<div class="projects-grid">
+
+```
+<div class="project-card reveal">
+<div class="card-thumb">
+<div class="card-thumb-pattern"></div>
+<div class="card-thumb-icon">🚀</div>
+</div>
+<div class="card-body">
+<div class="card-meta">
+<div class="card-chips"><span class="chip">React</span><span class="chip g">Node</span></div>
+<div class="card-badge"><span class="badge-dot live"></span><span>Live</span></div>
+</div>
+<h3 class="card-title">Project Alpha</h3>
+<p class="card-desc">A short punchy description of what this project does and the problem it solves for users.</p>
+<a href="#" class="card-link"><span>View project</span><span class="arr">↗</span></a>
+</div>
+</div>
+
+<div class="project-card reveal d1">
+<div class="card-thumb" style="background:linear-gradient(135deg,rgba(250,109,140,.15),rgba(109,250,188,.08))">
+<div class="card-thumb-pattern"></div>
+<div class="card-thumb-icon">🎨</div>
+</div>
+<div class="card-body">
+<div class="card-meta">
+<div class="card-chips"><span class="chip p">Figma</span><span class="chip">CSS</span></div>
+<div class="card-badge"><span class="badge-dot live"></span><span>Live</span></div>
+</div>
+<h3 class="card-title">Project Beta</h3>
+<p class="card-desc">Design challenge tackled with focus on outcomes and user experience. Beautiful result.</p>
+<a href="#" class="card-link"><span>View project</span><span class="arr">↗</span></a>
+</div>
+</div>
+
+<div class="project-card reveal d2">
+<div class="card-thumb" style="background:linear-gradient(135deg,rgba(109,250,188,.15),rgba(124,109,250,.08))">
+<div class="card-thumb-pattern"></div>
+<div class="card-thumb-icon">🤖</div>
+</div>
+<div class="card-body">
+<div class="card-meta">
+<div class="card-chips"><span class="chip g">Python</span><span class="chip">API</span></div>
+<div class="card-badge"><span class="badge-dot wip"></span><span>In Progress</span></div>
+</div>
+<h3 class="card-title">Project Gamma</h3>
+<p class="card-desc">An AI-powered tool that automates complex workflows, saving hours of manual work each week.</p>
+<a href="https://github.com" class="card-link"><span>GitHub</span><span class="arr">↗</span></a>
+</div>
+</div>
+
+<div class="project-card ph reveal"><div class="ph-icon">✦</div><p class="ph-text">Coming soon</p></div>
+<div class="project-card ph reveal d1"><div class="ph-icon">✦</div><p class="ph-text">Coming soon</p></div>
+<div class="project-card ph reveal d2"><div class="ph-icon">✦</div><p class="ph-text">Coming soon</p></div>
+</div>
+```
+
+</div>
+</section>
+
+<div class="grad-line"></div>
+
+<!-- CONTACT -->
+
+<section id="contact">
+<div class="section">
+<div class="contact-inner">
+<div class="reveal">
+<div class="section-tag"><span>Contact</span></div>
+<h2 class="contact-title">Let's build<br/>something<br/><span class="grd">great.</span></h2>
+<p class="contact-body">I'm currently open to freelance projects and full-time roles. Whether you have a project in mind or just want to chat — my inbox is always open.</p>
+</div>
+<div class="contact-cards reveal d1">
+<a href="mailto:your@email.com" class="contact-card"><div><div class="cc-label">Email</div><div class="cc-val">your@email.com</div></div><span class="cc-arr">↗</span></a>
+<a href="https://linkedin.com" target="_blank" class="contact-card"><div><div class="cc-label">LinkedIn</div><div class="cc-val">linkedin.com/in/yourname</div></div><span class="cc-arr">↗</span></a>
+<a href="https://github.com" target="_blank" class="contact-card"><div><div class="cc-label">GitHub</div><div class="cc-val">github.com/yourname</div></div><span class="cc-arr">↗</span></a>
+<a href="/resume.pdf" class="contact-card"><div><div class="cc-label">Resume</div><div class="cc-val">Download PDF</div></div><span class="cc-arr">↓</span></a>
+</div>
+</div>
+</div>
+</section>
+
+<footer>
+<span>© 2025 Your Name — Built with precision.</span>
+<span style="color:var(--accent)">Open to work ✦</span>
+</footer>
+
+<script>
+/* ── CANVAS BG ── */
+const canvas=document.getElementById('bg-canvas');
+const ctx=canvas.getContext('2d');
+let W,H,particles=[],mouse={x:-999,y:-999};
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+class P{
+constructor(init){this.reset(init)}
+reset(init){
+this.x=Math.random()*W;this.y=init?Math.random()*H:H+10;
+this.size=Math.random()*1.6+.3;this.vy=-(Math.random()*.35+.08);
+this.vx=(Math.random()-.5)*.18;this.op=Math.random()*.55+.1;
+this.hue=[252,340,160,190][Math.floor(Math.random()*4)];
+}
+update(){
+this.y+=this.vy;this.x+=this.vx;
+const dx=this.x-mouse.x,dy=this.y-mouse.y,d=Math.hypot(dx,dy);
+if(d<130){const a=Math.atan2(dy,dx),f=(130-d)/130*.8;this.x+=Math.cos(a)*f;this.y+=Math.sin(a)*f}
+if(this.y<-10)this.reset(false);
+if(this.x<0)this.x=W;if(this.x>W)this.x=0;
+}
+draw(){
+ctx.save();ctx.globalAlpha=this.op;
+ctx.fillStyle=`hsl(${this.hue},80%,72%)`;
+ctx.shadowBlur=8;ctx.shadowColor=`hsl(${this.hue},80%,72%)`;
+ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+}
+for(let i=0;i<220;i++)particles.push(new P(true));
+const orbs=[
+{x:.18,y:.35,r:420,c:'rgba(124,109,250,0.055)'},
+{x:.82,y:.55,r:340,c:'rgba(250,109,140,0.045)'},
+{x:.5,y:.95,r:380,c:'rgba(109,250,188,0.035)'}
+];
+function drawOrbs(){orbs.forEach(o=>{const g=ctx.createRadialGradient(o.x*W,o.y*H,0,o.x*W,o.y*H,o.r);g.addColorStop(0,o.c);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x*W,o.y*H,o.r,0,Math.PI*2);ctx.fill()})}
+function drawGrid(){ctx.strokeStyle='rgba(255,255,255,0.018)';ctx.lineWidth=1;const s=80;for(let x=0;x<W;x+=s){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=s){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
+function loop(){ctx.clearRect(0,0,W,H);drawGrid();drawOrbs();particles.forEach(p=>{p.update();p.draw()});requestAnimationFrame(loop)}
+loop();
+window.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
+
+/* ── CURSOR ── */
+const dot=document.getElementById('curDot'),ring=document.getElementById('curRing');
+let cx=0,cy=0,rx=0,ry=0;
+window.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY;dot.style.left=cx+'px';dot.style.top=cy+'px'});
+(function loopC(){rx+=(cx-rx)*.1;ry+=(cy-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loopC)})();
+document.querySelectorAll('a,button').forEach(el=>{
+el.addEventListener('mouseenter',()=>{ring.style.width='60px';ring.style.height='60px';ring.style.borderColor='var(--accent)'});
+el.addEventListener('mouseleave',()=>{ring.style.width='44px';ring.style.height='44px';ring.style.borderColor='rgba(255,255,255,0.5)'});
+});
+
+/* ── NAV ── */
+window.addEventListener('scroll',()=>document.getElementById('nav').classList.toggle('solid',scrollY>60));
+
+/* ── COUNTER ── */
+function animCount(el){const t=+el.dataset.count;let s=0;const step=()=>{s+=Math.ceil((t-s)/8)||1;el.textContent=(s>t?t:s)+'+';if(s<t)requestAnimationFrame(step)};step()}
+const co=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting){animCount(x.target);co.unobserve(x.target)}})},{threshold:.5});
+document.querySelectorAll('[data-count]').forEach(el=>co.observe(el));
+
+/* ── SCROLL REVEAL ── */
+const ro=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')})},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+
+/* ── CARD RADIAL + TILT ── */
+document.querySelectorAll('.project-card:not(.ph)').forEach(card=>{
+card.addEventListener('mousemove',e=>{
+const r=card.getBoundingClientRect();
+card.style.setProperty('--mx',(e.clientX-r.left)+'px');
+card.style.setProperty('--my',(e.clientY-r.top)+'px');
+const x=(e.clientX-r.left)/r.width-.5;
+const y=(e.clientY-r.top)/r.height-.5;
+card.style.transform=`translateY(-8px) rotateX(${-y*7}deg) rotateY(${x*7}deg)`;
+});
+card.addEventListener('mouseleave',()=>card.style.transform='');
+});
+
+/* ── MAGNETIC BUTTONS ── */
+document.querySelectorAll('.btn').forEach(btn=>{
+btn.addEventListener('mousemove',e=>{const r=btn.getBoundingClientRect();const dx=(e.clientX-r.left-r.width/2)*.22,dy=(e.clientY-r.top-r.height/2)*.22;btn.style.transform=`translate(${dx}px,${dy}px) translateY(-3px)`});
+btn.addEventListener('mouseleave',()=>btn.style.transform='');
+});
+
+/* ── HERO SCRAMBLE ── */
+const CHARS='ABCDEFGHIJKLMNOPQRSTUVWXYZ&.!✦★◆';
+document.querySelectorAll('.hero-title .line span').forEach(el=>{
+const orig=el.textContent;
+el.addEventListener('mouseenter',()=>{
+let i=0;
+const iv=setInterval(()=>{
+el.textContent=orig.split('').map((c,idx)=>idx<i||c===' '?c:CHARS[Math.floor(Math.random()*CHARS.length)]).join('');
+if(++i>orig.length)clearInterval(iv);
+},28);
+});
+});
+</script>
+
+</body>
+</html>
